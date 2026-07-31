@@ -1,0 +1,31 @@
+{
+  "name": "dont-be-lazy-baby",
+  "version": "1.0.0",
+  "description": "Don't Be Lazy Baby - AI-powered learning assistant app",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "telegram-bot"
+  ],
+  "scripts": {
+    "setup": "bash scripts/setup.sh",
+    "setup:backend": "cd backend && npm install",
+    "setup:bot": "cd telegram-bot && npm install",
+    "setup:frontend": "cd frontend && npm install",
+    "setup:python": "cd telegram-bot && pip install -r requirements.txt",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:bot": "cd telegram-bot && npm run dev",
+    "dev:frontend": "cd frontend && npx expo start",
+    "test:all": "bash scripts/test-setup.sh",
+    "lint": "eslint . --ext .js,.ts,.tsx"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+}
