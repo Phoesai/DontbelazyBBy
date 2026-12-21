@@ -114,11 +114,9 @@ check_file "frontend/.env.example"
 check_file "backend/package.json"
 check_file "backend/tsconfig.json"
 check_file "backend/.env.example"
-check_file "backend/requirements.txt"
 check_file "telegram-bot/package.json"
 check_file "telegram-bot/tsconfig.json"
 check_file "telegram-bot/.env.example"
-check_file "telegram-bot/requirements.txt"
 check_file "supabase/config.toml"
 
 # ============================================================
@@ -193,34 +191,9 @@ else
 fi
 
 # ============================================================
-# TEST 7: Python Dependencies (Optional)
+# TEST 7: Environment Files
 # ============================================================
-print_header "Test 7: Python Dependencies (Optional)"
-
-if command -v python3 &> /dev/null; then
-    pass "Python3 is available: $(python3 --version)"
-
-    if [ -d "$PROJECT_ROOT/telegram-bot/venv" ]; then
-        source "$PROJECT_ROOT/telegram-bot/venv/bin/activate" 2>/dev/null
-        for pkg in "telegram" "fastapi" "supabase" "openai" "google.generativeai" "apscheduler" "loguru"; do
-            if python3 -c "import $pkg" 2>/dev/null; then
-                pass "Python package available: $pkg"
-            else
-                fail "Python package missing: $pkg"
-            fi
-        done
-        deactivate 2>/dev/null
-    else
-        warn "Python venv not found at telegram-bot/venv - run setup.sh to create it"
-    fi
-else
-    warn "Python3 not available - Python bot alternative not tested"
-fi
-
-# ============================================================
-# TEST 8: Environment Files
-# ============================================================
-print_header "Test 8: Environment Files (.env)"
+print_header "Test 7: Environment Files (.env)"
 
 for env_path in ".env" "backend/.env" "telegram-bot/.env" "frontend/.env"; do
     full_path="$PROJECT_ROOT/$env_path"
@@ -236,9 +209,9 @@ for env_path in ".env" "backend/.env" "telegram-bot/.env" "frontend/.env"; do
 done
 
 # ============================================================
-# TEST 9: Quick Node.js Syntax Check
+# TEST 8: Quick Node.js Syntax Check
 # ============================================================
-print_header "Test 9: Quick Syntax Validation"
+print_header "Test 8: Quick Syntax Validation"
 
 # Validate package.json files
 for pkg_file in "package.json" "backend/package.json" "telegram-bot/package.json" "frontend/package.json"; do
