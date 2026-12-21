@@ -5,6 +5,14 @@
 -- ============================================================
 
 -- ============================================================
+-- ENUMS required by this migration (not defined in 001)
+-- ============================================================
+
+CREATE TYPE lesson_difficulty AS ENUM ('beginner', 'intermediate', 'advanced');
+CREATE TYPE lesson_status AS ENUM ('draft', 'published', 'archived');
+CREATE TYPE ai_model AS ENUM ('gemini-flash', 'gemini-pro', 'gpt-4o', 'claude-3-haiku');
+
+-- ============================================================
 -- TABLE: courses (groups lessons into structured courses)
 -- ============================================================
 
@@ -119,6 +127,18 @@ INSERT INTO achievements (name, description, xp_reward, condition_type, conditio
 ('Homework Hero', 'Submit 5 homework assignments.', 30, 'homework_submitted', 5),
 ('Chatterbox', 'Have 10 AI conversations.', 25, 'ai_conversations', 10)
 ON CONFLICT (name) DO NOTHING;
+
+-- ============================================================
+-- TRIGGER FUNCTION: sets updated_at on every UPDATE
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = NOW();
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
 
 -- ============================================================
 -- TRIGGER: update_updated_at for new tables
