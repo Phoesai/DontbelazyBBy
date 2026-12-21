@@ -12,7 +12,6 @@
     "setup:backend": "cd backend && npm install",
     "setup:bot": "cd telegram-bot && npm install",
     "setup:frontend": "cd frontend && npm install",
-    "setup:python": "cd telegram-bot && pip install -r requirements.txt",
     "dev:backend": "cd backend && npm run dev",
     "dev:bot": "cd telegram-bot && npm run dev",
     "dev:frontend": "cd frontend && npx expo start",

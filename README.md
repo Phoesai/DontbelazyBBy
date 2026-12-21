@@ -76,7 +76,7 @@ bash scripts/setup.sh
 Fill in your API keys in the `.env` files (Root, Backend, Frontend, Bot).
 
 ### 3. Database Migration
-Run the SQL in `supabase/migrations/001_initial_schema.sql` inside your Supabase SQL Editor.
+Run the SQL in `supabase/migrations/001_initial_schema.sql` and `supabase/migrations/002_additional_features.sql` inside your Supabase SQL Editor (in that order).
 
 ### 4. Run Development
 ```bash
@@ -113,8 +113,8 @@ Triggered when `streak_count >= 7`. The Telegram bot and App will show a "Wish B
 ---
 
 ## 🔧 API Endpoints
-- `POST /api/chat` - Talk to CoCo
-- `POST /api/lessons/generate` - New HSK content
-- `POST /api/homework/submit` - Feedback from CoCo
-- `POST /api/voice/analyze` - Pronunciation check
-- `POST /api/writing/analyze` - Handwriting OCR
+- `POST /api/v1/chat` - Talk to CoCo
+- `POST /api/v1/lessons/generate` - New HSK content
+- `POST /api/v1/homework/submit` - Feedback from CoCo
+- `POST /api/v1/voice/analyze` - Pronunciation check
+- `POST /api/v1/writing/analyze` - Handwriting OCR

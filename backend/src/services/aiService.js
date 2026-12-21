@@ -59,9 +59,10 @@ function calculateStrictMode(user) {
     const diffTime = Math.abs(now - lastLogin);
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     
-    // Requirement: Strict mode if 2+ days no study (last_login >= 3 days ago)
-    // Or if streak is 0 and they were active before
-    return diffDays >= 3 || (user.streak_count === 0 && user.last_login);
+    // Requirement: Strict mode if 2+ days no study (last_login >= 3 days ago).
+    // Fix (B6): streak_count === 0 alone must NOT force strict mode — a user who
+    // studied today (or recently) is never in strict mode, even at 0 streak.
+    return diffDays >= 3;
 }
 
 /**

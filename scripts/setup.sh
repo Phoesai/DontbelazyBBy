@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ============================================================
 # Don't Be Lazy Baby - Full Project Setup Script
-# Usage: bash scripts/setup.sh [--skip-frontend] [--skip-python]
+# Usage: bash scripts/setup.sh [--skip-frontend]
 # ============================================================
 
 set -e  # Exit on error
@@ -17,12 +17,10 @@ NC='\033[0m' # No Color
 
 # Flags
 SKIP_FRONTEND=false
-SKIP_PYTHON=false
 
 for arg in "$@"; do
     case $arg in
         --skip-frontend) SKIP_FRONTEND=true ;;
-        --skip-python)   SKIP_PYTHON=true ;;
     esac
 done
 
@@ -83,22 +81,6 @@ else
     REQUIREMENTS_MET=false
 fi
 
-# Check Python (optional)
-if ! $SKIP_PYTHON; then
-    if check_command "python3"; then
-        PYTHON_VERSION=$(python3 -c "import sys; print(sys.version_info.minor)")
-        if [ "$PYTHON_VERSION" -ge 9 ] 2>/dev/null; then
-            print_success "Python 3 version $(python3 --version) meets requirement (>=3.9)"
-        else
-            print_warning "Python 3.9+ recommended. Current: $(python3 --version)"
-        fi
-        check_command "pip3" || print_warning "pip3 not found, Python dependencies won't be installed"
-    else
-        print_warning "Python3 not found - Python bot alternative will be skipped"
-        SKIP_PYTHON=true
-    fi
-fi
-
 if ! $REQUIREMENTS_MET; then
     print_error "Some requirements are missing. Please install them and re-run this script."
     exit 1
@@ -156,64 +138,24 @@ npm install --legacy-peer-deps
 print_success "Telegram bot npm packages installed"
 
 # ============================================================
-# STEP 5: Python Dependencies (Optional)
-# ============================================================
-if ! $SKIP_PYTHON; then
-    print_header "Step 5: Installing Python Dependencies (Optional)"
-
-    print_step "Creating Python virtual environment..."
-    cd "$PROJECT_ROOT/telegram-bot"
-
-    if [ ! -d "venv" ]; then
-        python3 -m venv venv
-        print_success "Virtual environment created at telegram-bot/venv"
-    else
-        print_warning "Virtual environment already exists"
-    fi
-
-    print_step "Installing Python packages..."
-    source venv/bin/activate
-    pip install --upgrade pip -q
-    pip install -r requirements.txt -q
-    deactivate
-    print_success "Python packages installed in virtual environment"
-
-    print_step "Installing Python backend packages..."
-    cd "$PROJECT_ROOT/backend"
-    if [ ! -d "venv" ]; then
-        python3 -m venv venv
-        source venv/bin/activate
-        pip install --upgrade pip -q
-        pip install -r requirements.txt -q
-        deactivate
-        print_success "Python backend packages installed"
-    else
-        print_warning "Backend Python venv already exists"
-    fi
-else
-    print_header "Step 5: Python Dependencies"
-    print_warning "Skipping Python dependencies (--skip-python flag or Python not available)"
-fi
-
-# ============================================================
-# STEP 6: Frontend Dependencies (Expo React Native)
+# STEP 5: Frontend Dependencies (Expo React Native)
 # ============================================================
 if ! $SKIP_FRONTEND; then
-    print_header "Step 6: Installing Frontend Dependencies (Expo)"
+    print_header "Step 5: Installing Frontend Dependencies (Expo)"
 
     print_step "Installing frontend npm packages..."
     cd "$PROJECT_ROOT/frontend"
     npm install --legacy-peer-deps
     print_success "Frontend npm packages installed"
 else
-    print_header "Step 6: Frontend Dependencies"
+    print_header "Step 5: Frontend Dependencies"
     print_warning "Skipping frontend dependencies (--skip-frontend flag)"
 fi
 
 # ============================================================
-# STEP 7: Git Setup
+# STEP 6: Git Setup
 # ============================================================
-print_header "Step 7: Git Setup"
+print_header "Step 6: Git Setup"
 
 cd "$PROJECT_ROOT"
 

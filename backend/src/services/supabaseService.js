@@ -1,6 +1,9 @@
 /**
  * Don't Be Lazy Baby - Supabase Client (Backend)
- * Uses service role key for full database access
+ * Uses service role key for full database access.
+ *
+ * NOTE: All column names match supabase/migrations/001_initial_schema.sql
+ * exactly. Keep this file in sync with the schema.
  */
 
 require('dotenv').config();
@@ -41,14 +44,15 @@ async function getUserByTelegramId(telegramId) {
 
 /**
  * Create or update user from Telegram
+ * (users columns per 001: telegram_id, name, updated_at)
  */
 async function upsertTelegramUser(telegramUser) {
+    const displayName = `${telegramUser.first_name} ${telegramUser.last_name || ''}`.trim();
     const { data, error } = await supabaseAdmin
         .from('users')
         .upsert({
             telegram_id: telegramUser.id,
-            username: telegramUser.username,
-            display_name: `${telegramUser.first_name} ${telegramUser.last_name || ''}`.trim(),
+            name: displayName || null,
             updated_at: new Date().toISOString(),
         }, {
             onConflict: 'telegram_id',
@@ -62,15 +66,16 @@ async function upsertTelegramUser(telegramUser) {
 }
 
 /**
- * Get published lessons
+ * Get published (unlocked) lessons
+ * (lessons has no status/deleted_at/order_index — is_unlocked is the publish flag)
  */
 async function getPublishedLessons(limit = 10, offset = 0) {
     const { data, error } = await supabaseAdmin
         .from('lessons')
-        .select('id, title, description, lesson_type, difficulty, xp_reward, estimated_duration_minutes')
-        .eq('status', 'published')
-        .is('deleted_at', null)
-        .order('order_index', { ascending: true })
+        .select('id, hsk_level, lesson_number, title, pinyin, is_unlocked')
+        .eq('is_unlocked', true)
+        .order('hsk_level', { ascending: true })
+        .order('lesson_number', { ascending: true })
         .range(offset, offset + limit - 1);
 
     if (error) throw error;
@@ -79,20 +84,20 @@ async function getPublishedLessons(limit = 10, offset = 0) {
 
 /**
  * Get user's homework
+ * (homework columns per 001: user_id, is_completed, created_at)
  */
-async function getUserHomework(userId, status = null) {
+async function getUserHomework(userId, isCompleted = null) {
     let query = supabaseAdmin
         .from('homework')
         .select(`
             *,
-            lessons (title, description)
+            lessons (title)
         `)
-        .eq('assigned_to', userId)
-        .is('deleted_at', null)
-        .order('due_date', { ascending: true });
+        .eq('user_id', userId)
+        .order('created_at', { ascending: true });
 
-    if (status) {
-        query = query.eq('status', status);
+    if (isCompleted !== null) {
+        query = query.eq('is_completed', isCompleted);
     }
 
     const { data, error } = await query;
@@ -102,22 +107,17 @@ async function getUserHomework(userId, status = null) {
 
 /**
  * Log an AI interaction
+ * (interactions columns per 001: user_id, type, content, sentiment, tone)
  */
-async function logInteraction(interaction) {
+async function logInteraction({ userId, type, content, sentiment = 'neutral', tone = 'casual' }) {
     const { data, error } = await supabaseAdmin
         .from('interactions')
         .insert({
-            user_id: interaction.userId,
-            lesson_id: interaction.lessonId || null,
-            homework_id: interaction.homeworkId || null,
-            session_id: interaction.sessionId,
-            interaction_type: interaction.type,
-            ai_model: interaction.aiModel || null,
-            user_input: interaction.userInput || null,
-            ai_response: interaction.aiResponse || null,
-            tokens_used: interaction.tokensUsed || 0,
-            latency_ms: interaction.latencyMs || null,
-            metadata: interaction.metadata || {},
+            user_id: userId,
+            type,
+            content,
+            sentiment,
+            tone,
         })
         .select()
         .single();
@@ -128,17 +128,18 @@ async function logInteraction(interaction) {
 
 /**
  * Get pending reminders to send
+ * (reminders columns per 001: remind_at, is_sent; users join via telegram_id, name)
  */
 async function getPendingReminders() {
     const { data, error } = await supabaseAdmin
         .from('reminders')
         .select(`
             *,
-            users (telegram_id, display_name, telegram_notifications_enabled)
+            users (telegram_id, name)
         `)
-        .eq('status', 'active')
-        .lte('next_send_at', new Date().toISOString())
-        .is('deleted_at', null);
+        .eq('is_sent', false)
+        .lte('remind_at', new Date().toISOString())
+        .order('remind_at', { ascending: true });
 
     if (error) throw error;
     return data;

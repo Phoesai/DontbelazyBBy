@@ -32,36 +32,48 @@ export interface ChatMessage {
     content: string;
 }
 
-export interface AIResponse {
+/**
+ * CoCo persona response contract (see README):
+ * { message, tone, suggested_action, greeting }
+ */
+export interface CoCoResponse {
     message: string;
-    model: string;
-    tokens_used: number;
+    tone: 'casual' | 'strict';
+    suggested_action: 'next_lesson' | 'review' | 'homework' | 'practice';
+    greeting: string;
+}
+
+export interface HomeworkFeedback {
+    score: number;
+    feedback: string;
 }
 
 /**
  * Send a message to the AI tutor
+ * POST /api/v1/chat → CoCoResponse
  */
 export const sendAIMessage = async (
     messages: ChatMessage[],
-    lessonId?: string
-): Promise<AIResponse> => {
-    const response = await apiClient.post('/ai/chat', {
+    userId: string
+): Promise<CoCoResponse> => {
+    const response = await apiClient.post('/chat', {
         messages,
-        lesson_id: lessonId,
+        user_id: userId,
     });
     return response.data;
 };
 
 /**
  * Get AI feedback on homework submission
+ * POST /api/v1/homework/submit → HomeworkFeedback
  */
 export const getHomeworkFeedback = async (
     homeworkId: string,
-    submission: string
-): Promise<AIResponse> => {
-    const response = await apiClient.post(`/ai/homework-feedback`, {
+    userAnswer: string
+): Promise<HomeworkFeedback> => {
+    const response = await apiClient.post('/homework/submit', {
         homework_id: homeworkId,
-        submission,
+        user_answer: userAnswer,
     });
     return response.data;
 };

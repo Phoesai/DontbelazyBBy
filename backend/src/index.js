@@ -12,7 +12,7 @@ const { supabaseAdmin } = require('./services/supabaseService');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
-const API_PREFIX = '/api';
+const API_PREFIX = process.env.API_PREFIX || '/api/v1';
 
 app.use(helmet());
 app.use(cors());
@@ -20,10 +20,12 @@ app.use(morgan('dev'));
 app.use(express.json());
 
 // ── AI Chat (CoCo) ──────────────────────────────────────────
+// Contract (see README): body { messages, user_id } -> CoCo JSON
+// { message, tone, suggested_action, greeting }
 app.post(`${API_PREFIX}/chat`, async (req, res) => {
     try {
-        const { messages, userContext } = req.body;
-        const response = await chatWithCoCo(messages, userContext);
+        const { messages, user_id } = req.body;
+        const response = await chatWithCoCo(user_id, messages);
         res.json(response);
     } catch (error) {
         res.status(500).json({ error: error.message });
